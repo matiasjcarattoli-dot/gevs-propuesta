@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Propuesta de diseño – Buffet Gevs</title>
+<style>
+:root{
+  --bg:#F7F1E8; --card:#FFFFFF; --ink:#2A1B14; --muted:#7A6A5F; --line:#E8DDD0;
+  --brand:#4A2C20; --accent:#B5532F; --ok:#2E7D4F; --warn:#B3261E;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:96px;max-width:560px;margin:0 auto}
+.proposal{background:#FFF3C4;color:#5B4A00;font-size:12px;text-align:center;padding:6px 10px;border-bottom:1px solid #E9D78A}
+header{background:var(--brand);color:#fff;padding:22px 18px 18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:12px;border:1.5px solid rgba(255,255,255,.5);display:grid;place-items:center;font-weight:800;letter-spacing:1px;font-size:15px}
+h1{font-size:22px;line-height:1.1}
+.sub{font-size:13px;opacity:.8;margin-top:2px}
+.status{margin-top:14px;display:flex;align-items:center;gap:8px;font-size:14px;flex-wrap:wrap}
+.dot{width:9px;height:9px;border-radius:50%;background:#7BE0A1}
+.dot.off{background:#FF8A80}
+.hours-btn{margin-left:auto;background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:5px 11px;font-size:12px}
+.hours{display:none;margin-top:10px;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7}
+.hours.open{display:block}
+.mode{display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.12);border-radius:12px;padding:4px;margin-top:14px}
+.mode button{border:0;background:none;color:#fff;padding:10px;border-radius:9px;font-weight:600;font-size:14px}
+.mode button.on{background:#fff;color:var(--brand)}
+.sticky{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 14px 8px;border-bottom:1px solid var(--line)}
+.search{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 14px;font-size:15px;outline:none}
+.search:focus{border-color:var(--accent)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.chip.tacc{border-style:dashed}
+main{padding:6px 14px}
+.sec{margin-top:20px;scroll-margin-top:118px}
+.sec h2{font-size:19px;margin-bottom:10px;display:flex;align-items:baseline;gap:8px}
+.sec h2 small{font-weight:500;color:var(--muted);font-size:12px}
+.hot{background:linear-gradient(135deg,#FFF 0%,#FBEBDD 100%);border:1px solid #F0D2BC;border-radius:16px;padding:12px;margin-top:16px}
+.hot h2{font-size:15px;color:var(--accent);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.item{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;align-items:stretch}
+.hot .item{border-color:#F0D2BC}
+.item .txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.item h3{font-size:15.5px;line-height:1.25}
+.item p{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.35}
+.tag{display:inline-block;font-size:11px;font-weight:700;color:var(--ok);background:#E3F3E9;border-radius:6px;padding:2px 6px;margin-top:5px;align-self:flex-start}
+.row{margin-top:auto;padding-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.price{font-weight:800;font-size:16px}
+.add{border:0;background:var(--accent);color:#fff;font-weight:700;font-size:14px;border-radius:10px;padding:8px 14px}
+.stepper{display:flex;align-items:center;gap:2px;background:#F3E6DA;border-radius:10px}
+.stepper button{border:0;background:none;width:34px;height:34px;font-size:19px;font-weight:700;color:var(--brand)}
+.stepper span{min-width:18px;text-align:center;font-weight:700}
+.ph{width:92px;flex:none;border-radius:10px;background:linear-gradient(135deg,#EBD9C6,#D9BFA5);display:grid;place-items:center;font-size:34px}
+.empty{text-align:center;color:var(--muted);padding:30px 0;display:none}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.bar button{display:none;width:100%;max-width:532px;margin:0 auto;border:0;background:var(--brand);color:#fff;border-radius:14px;padding:15px 18px;font-size:16px;font-weight:700;justify-content:space-between;align-items:center;box-shadow:0 6px 20px rgba(42,27,20,.3)}
+.bar button.show{display:flex}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none}
+.sheet-bg.open{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s;max-width:560px;margin:0 auto}
+.sheet.open{transform:none}
+.sheet h3{font-size:19px;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-weight:600;font-size:14px;text-align:center}
+.opt.on{border-color:var(--accent);background:#FBEBDD;color:var(--accent)}
+.line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;align-items:center}
+.line .n{flex:1}
+.line small{display:block;color:var(--muted);font-size:12px}
+.field{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px;margin-top:10px;font-family:inherit;outline:none}
+.field:focus{border-color:var(--accent)}
+.total{display:flex;justify-content:space-between;font-size:18px;font-weight:800;margin:14px 0}
+.send{width:100%;border:0;background:#1FA855;color:#fff;border-radius:14px;padding:15px;font-size:16px;font-weight:700}
+.send:disabled{background:#B9C7BE}
+.err{color:var(--warn);font-size:13px;margin-top:8px;min-height:18px}
+.close{float:right;border:0;background:#F3E6DA;border-radius:50%;width:32px;height:32px;font-size:17px}
+footer{padding:26px 18px;text-align:center;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div class="proposal">Propuesta de diseño de ejemplo · No es el sitio oficial de Buffet Gevs</div>
+
+<header>
+  <div class="brand">
+    <div class="logo">GEVS</div>
+    <div><h1>Buffet Gevs</h1><div class="sub">Cocina casera · Milanesas, pastas y minutas</div></div>
+  </div>
+  <div class="status">
+    <span class="dot" id="dot"></span><span id="statusTxt"></span>
+    <button class="hours-btn" id="hoursBtn">Ver horarios</button>
+  </div>
+  <div class="hours" id="hours">
+    Lun a Sáb: 11:30 a 15:30 y 19:30 a 23:45<br>Domingo: cerrado
+  </div>
+  <div class="mode">
+    <button id="mDel" class="on">Delivery</button>
+    <button id="mPick">Retiro en local</button>
+  </div>
+</header>
+
+<div class="sticky">
+  <input class="search" id="q" type="search" placeholder="Buscar: milanesa, pizza, flan…" autocomplete="off">
+  <div class="chips" id="chips"></div>
+</div>
+
+<main id="menu"></main>
+<div class="empty" id="empty">No encontramos nada con esa búsqueda 🤔</div>
+
+<footer>Menú de ejemplo armado con precios del menú actual · Los precios pueden variar</footer>
+
+<div class="bar"><button id="cartBtn"><span id="cartCount"></span><span>Ver mi pedido</span><span id="cartTotal"></span></button></div>
+
+<div class="sheet-bg" id="bg"></div>
+
+<div class="sheet" id="cookSheet">
+  <button class="close" data-close>×</button>
+  <h3 id="cookTitle"></h3>
+  <div style="font-size:13px;color:var(--muted)">Elegí el punto de cocción</div>
+  <div class="opts" id="cookOpts"></div>
+  <button class="send" id="cookAdd" style="background:var(--accent)" disabled>Agregar al pedido</button>
+</div>
+
+<div class="sheet" id="cartSheet">
+  <button class="close" data-close>×</button>
+  <h3>Tu pedido</h3>
+  <div id="cartLines"></div>
+  <div class="total"><span>Total</span><span id="cartSum"></span></div>
+  <input class="field" id="name" placeholder="Tu nombre">
+  <input class="field" id="addr" placeholder="Dirección y piso/depto (para delivery)">
+  <textarea class="field" id="note" rows="2" placeholder="Aclaraciones (sin cebolla, timbre, etc.)"></textarea>
+  <div class="err" id="err"></div>
+  <button class="send" id="sendBtn">Enviar pedido por WhatsApp</button>
+</div>
+
+<script>
+// CAMBIAR por el WhatsApp real del local (formato internacional, sin + ni espacios)
+const WHATSAPP = "5491169577942";
+const MIN_ORDER = 1000;
+
+const MENU = [
+  {id:"dia", title:"Platos del día", hot:true, items:[
+    {n:"Ñoquis a la boloñesa", p:13500, e:"🍝"},
+    {n:"Ñoquis a los cuatro quesos", p:13500, e:"🧀"}
+  ]},
+  {id:"cocina", title:"Cocina", items:[
+    {n:"Milanesa Gevs", d:"Milanesa de ojo de bife con cordones a la crema", p:29000, e:"🥩"},
+    {n:"Milanesa", d:"Incluye guarnición", p:19500, e:"🍽️"},
+    {n:"Milanesa napolitana", d:"Muzzarella, salsa de tomate, jamón cocido, rodajas de tomate", p:24500, e:"🍅"},
+    {n:"Milanesa de peceto", d:"Incluye guarnición", p:23000, tacc:true, e:"🥩"},
+    {n:"Pollo al verdeo", d:"Crema de leche, vino blanco, cebolla de verdeo", p:25000, e:"🍗"},
+    {n:"Pollo al champignón", d:"Crema de leche, vino blanco, champignón", p:22500, e:"🍄"},
+    {n:"1/2 Molleja", d:"A la parrilla, con limón", p:21000, e:"🔥", cook:true},
+    {n:"Ribs a la barbacoa", d:"Con papas fritas", p:30500, e:"🍖"},
+    {n:"Lasagna rellena", p:21500, e:"🍝"},
+    {n:"Huevo frito", p:2000, e:"🍳"}
+  ]},
+  {id:"sand", title:"Sándwiches", items:[
+    {n:"Sandwich de lomo", p:35000, e:"🥪"},
+    {n:"Sandwich de bondiola", p:20000, e:"🥪"}
+  ]},
+  {id:"pizza", title:"Pizzas", items:[
+    {n:"Grande crudo y rúcula", d:"Salsa de tomate, muzzarella, jamón crudo, rúcula y aceitunas", p:29000, e:"🍕"},
+    {n:"Chica crudo y rúcula", p:22000, e:"🍕"},
+    {n:"Grande jamón", d:"Salsa de tomate, muzzarella, jamón cocido", p:22000, e:"🍕"},
+    {n:"Chica calabresa", p:19000, e:"🍕"}
+  ]},
+  {id:"entradas", title:"Entradas", items:[
+    {n:"Rabas a la romana", p:21000, e:"🦑"},
+    {n:"Tarta (porción)", d:"Primavera (jamón, queso, tomate y huevo), calabaza y más", p:7500, e:"🥧"},
+    {n:"Porción de papas", d:"Fritas, españolas, al horno, rústicas, puré de papas", p:7500, e:"🍟"}
+  ]},
+  {id:"postres", title:"Postres", items:[
+    {n:"Chocotorta", p:8000, e:"🍫"},
+    {n:"Brownie full", d:"Base brownie, dulce de leche y merengue italiano", p:8000, e:"🍫"},
+    {n:"Chajá", d:"Bizcochuelo de vainilla remojado en almíbar, crema y más", p:8000, e:"🍰"},
+    {n:"Ensalada de frutas", p:6500, e:"🍓"},
+    {n:"Frutillas", d:"Elegí tu adicional", p:5000, e:"🍓"}
+  ]},
+  {id:"bebidas", title:"Bebidas", sub:"para llevar", items:[
+    {n:"Coca-Cola 1,75 lt", p:8000, e:"🥤"},
+    {n:"Coca-Cola Zero 1,75 lt", p:8000, e:"🥤"},
+    {n:"Sprite 1,75 lt", p:8000, e:"🥤"},
+    {n:"Powerade azul", p:3000, e:"🥤"},
+    {n:"Corona porrón", p:6000, e:"🍺"},
+    {n:"Corona 710 cc", p:12000, e:"🍺"}
+  ]}
+];
+
+// asignar ids
+let uid = 0;
+MENU.forEach(s => s.items.forEach(i => i.id = ++uid));
+const ALL = MENU.flatMap(s => s.items);
+
+const $ = id => document.getElementById(id);
+const money = n => "$" + n.toLocaleString("es-AR");
+let cart = [];            // {key, id, cook, qty}
+let mode = "Delivery";
+let onlyTacc = false;
+let cookItem = null, cookChoice = null;
+
+// ---------- horario ----------
+function openStatus(){
+  const d = new Date();
+  const day = d.getDay(), mins = d.getHours()*60 + d.getMinutes();
+  const slots = [[11*60+30, 15*60+30],[19*60+30, 23*60+45]];
+  if(day === 0) return {open:false, txt:"Cerrado hoy · Abrimos el lunes 11:30"};
+  const cur = slots.find(s => mins >= s[0] && mins < s[1]);
+  if(cur){
+    const h = Math.floor(cur[1]/60), m = String(cur[1]%60).padStart(2,"0");
+    return {open:true, txt:"Abierto ahora · Cerramos a las " + h + ":" + m};
+  }
+  const next = slots.find(s => mins < s[0]);
+  if(next){
+    const h = Math.floor(next[0]/60), m = String(next[0]%60).padStart(2,"0");
+    return {open:false, txt:"Cerrado ahora · Abrimos a las " + h + ":" + m};
+  }
+  return {open:false, txt:"Cerrado ahora · Abrimos mañana 11:30"};
+}
+function paintStatus(){
+  const s = openStatus();
+  $("dot").className = "dot" + (s.open ? "" : " off");
+  $("statusTxt").textContent = s.txt;
+}
+
+// ---------- render menú ----------
+function itemHTML(i){
+  const q = cart.filter(c => c.id === i.id).reduce((a,c) => a + c.qty, 0);
+  const ctrl = q > 0 && !i.cook
+    ? '<div class="stepper"><button data-act="minus" data-id="'+i.id+'">−</button><span>'+q+'</span><button data-act="plus" data-id="'+i.id+'">+</button></div>'
+    : '<button class="add" data-act="add" data-id="'+i.id+'">'+(q>0 ? "Agregar ("+q+")" : "Agregar")+'</button>';
+  return '<div class="item"><div class="txt"><h3>'+i.n+'</h3>'
+    + (i.d ? '<p>'+i.d+'</p>' : '')
+    + (i.tacc ? '<span class="tag">Sin TACC</span>' : '')
+    + '<div class="row"><span class="price">'+money(i.p)+'</span>'+ctrl+'</div></div>'
+    + '<div class="ph" aria-hidden="true">'+i.e+'</div></div>';
+}
+function render(){
+  const term = $("q").value.trim().toLowerCase();
+  let html = "", shown = 0;
+  MENU.forEach(s => {
+    const items = s.items.filter(i =>
+      (!onlyTacc || i.tacc) &&
+      (!term || (i.n + " " + (i.d||"")).toLowerCase().includes(term)));
+    if(!items.length) return;
+    shown += items.length;
+    const body = items.map(itemHTML).join("");
+    html += s.hot
+      ? '<section class="hot sec" id="s-'+s.id+'"><h2>⭐ '+s.title+'</h2>'+body+'</section>'
+      : '<section class="sec" id="s-'+s.id+'"><h2>'+s.title+(s.sub?' <small>'+s.sub+'</small>':'')+'</h2>'+body+'</section>';
+  });
+  $("menu").innerHTML = html;
+  $("empty").style.display = shown ? "none" : "block";
+  paintCart();
+}
+function renderChips(){
+  const chips = MENU.map(s => '<button class="chip" data-sec="'+s.id+'">'+s.title+'</button>');
+  chips.push('<button class="chip tacc'+(onlyTacc?" on":"")+'" id="taccChip">Sin TACC</button>');
+  $("chips").innerHTML = chips.join("");
+}
+
+// ---------- carrito ----------
+function total(){ return cart.reduce((a,c) => a + ALL.find(i => i.id===c.id).p * c.qty, 0); }
+function count(){ return cart.reduce((a,c) => a + c.qty, 0); }
+function paintCart(){
+  const c = count();
+  const b = $("cartBtn");
+  b.classList.toggle("show", c > 0);
+  $("cartCount").textContent = c + (c === 1 ? " producto" : " productos");
+  $("cartTotal").textContent = money(total());
+}
+function addToCart(id, cook){
+  const key = id + "|" + (cook||"");
+  const ex = cart.find(c => c.key === key);
+  if(ex) ex.qty++; else cart.push({key, id, cook, qty:1});
+  render();
+}
+function changeQty(id, delta){
+  const line = cart.filter(c => c.id === id).pop();
+  if(!line) return;
+  line.qty += delta;
+  if(line.qty <= 0) cart = cart.filter(c => c !== line);
+  render();
+}
+function renderCartSheet(){
+  $("cartLines").innerHTML = cart.map(c => {
+    const it = ALL.find(i => i.id === c.id);
+    return '<div class="line"><div class="n">'+it.n+(c.cook?'<small>Punto: '+c.cook+'</small>':'')+'</div>'
+      + '<div class="stepper"><button data-cl="-" data-key="'+c.key+'">−</button><span>'+c.qty+'</span><button data-cl="+" data-key="'+c.key+'">+</button></div>'
+      + '<div style="min-width:78px;text-align:right;font-weight:700">'+money(it.p*c.qty)+'</div></div>';
+  }).join("");
+  $("cartSum").textContent = money(total());
+  $("addr").style.display = mode === "Delivery" ? "block" : "none";
+}
+
+// ---------- sheets ----------
+function openSheet(el){ $("bg").classList.add("open"); el.classList.add("open"); }
+function closeSheets(){
+  $("bg").classList.remove("open");
+  document.querySelectorAll(".sheet").forEach(s => s.classList.remove("open"));
+}
+function openCook(it){
+  cookItem = it; cookChoice = null;
+  $("cookTitle").textContent = it.n + " · " + money(it.p);
+  $("cookOpts").innerHTML = ["Jugoso","A punto","Cocido","Muy cocido"].map(o => '<button class="opt" data-cook="'+o+'">'+o+'</button>').join("");
+  $("cookAdd").disabled = true;
+  openSheet($("cookSheet"));
+}
+
+// ---------- eventos ----------
+document.addEventListener("click", e => {
+  const t = e.target.closest("button");
+  if(!t) return;
+  if(t.dataset.act){
+    const id = +t.dataset.id, it = ALL.find(i => i.id === id);
+    if(t.dataset.act === "add"){ it.cook ? openCook(it) : addToCart(id); }
+    if(t.dataset.act === "plus") addToCart(id);
+    if(t.dataset.act === "minus") changeQty(id, -1);
+  }
+  if(t.dataset.sec){
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("on"));
+    if(!t.classList.contains("tacc")) t.classList.add("on");
+    const el = $("s-" + t.dataset.sec);
+    if(el) el.scrollIntoView({behavior:"smooth"});
+  }
+  if(t.id === "taccChip"){ onlyTacc = !onlyTacc; renderChips(); render(); }
+  if(t.dataset.cook){
+    cookChoice = t.dataset.cook;
+    document.querySelectorAll(".opt").forEach(o => o.classList.toggle("on", o === t));
+    $("cookAdd").disabled = false;
+  }
+  if(t.id === "cookAdd"){ addToCart(cookItem.id, cookChoice); closeSheets(); }
+  if(t.dataset.cl){
+    const line = cart.find(c => c.key === t.dataset.key);
+    if(line){
+      line.qty += t.dataset.cl === "+" ? 1 : -1;
+      if(line.qty <= 0) cart = cart.filter(c => c !== line);
+    }
+    render();
+    if(!cart.length) closeSheets(); else renderCartSheet();
+  }
+  if(t.hasAttribute("data-close")) closeSheets();
+});
+$("bg").addEventListener("click", closeSheets);
+$("q").addEventListener("input", render);
+$("hoursBtn").addEventListener("click", () => $("hours").classList.toggle("open"));
+$("cartBtn").addEventListener("click", () => { renderCartSheet(); $("err").textContent=""; openSheet($("cartSheet")); });
+$("mDel").addEventListener("click", () => setMode("Delivery"));
+$("mPick").addEventListener("click", () => setMode("Retiro en local"));
+function setMode(m){
+  mode = m;
+  $("mDel").classList.toggle("on", m === "Delivery");
+  $("mPick").classList.toggle("on", m !== "Delivery");
+}
+$("sendBtn").addEventListener("click", () => {
+  const name = $("name").value.trim(), addr = $("addr").value.trim(), note = $("note").value.trim();
+  if(total() < MIN_ORDER){ $("err").textContent = "El pedido mínimo es " + money(MIN_ORDER); return; }
+  if(!name){ $("err").textContent = "Poné tu nombre así sabemos a quién entregarlo."; return; }
+  if(mode === "Delivery" && !addr){ $("err").textContent = "Falta la dirección de entrega."; return; }
+  const lines = cart.map(c => {
+    const it = ALL.find(i => i.id === c.id);
+    return "• " + c.qty + " x " + it.n + (c.cook ? " (" + c.cook + ")" : "") + " – " + money(it.p*c.qty);
+  });
+  const msg = "Hola! Quiero hacer un pedido 🙌\n\n" + lines.join("\n")
+    + "\n\nTotal: " + money(total())
+    + "\nModalidad: " + mode
+    + "\nNombre: " + name
+    + (mode === "Delivery" ? "\nDirección: " + addr : "")
+    + (note ? "\nAclaraciones: " + note : "");
+  window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg), "_blank");
+});
+
+renderChips(); render(); paintStatus(); setInterval(paintStatus, 60000);
+</script>
+</body>
+</html>
